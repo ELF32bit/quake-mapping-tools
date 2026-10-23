@@ -61,7 +61,7 @@ def sorted_alphanumeric(data):
 	alphanum_key = lambda key: [convert(c) for c in re.split('([0-9]+)', key)]
 	return sorted(data, key=alphanum_key, reverse=False)
 
-def vector3_substract(a, b):
+def vector3_subtract(a, b):
 	return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 
 def vector3_multiply_by_scalar(a, s):
@@ -89,10 +89,10 @@ def triangle_get_center(a, b, c):
 	return [(a[0] + b[0] + c[0]) / 3.0, (a[1] + b[1] + c[1]) / 3.0, (a[2] + b[2] + c[2]) / 3.0]
 
 def triangle_get_clockwise_normal(a, b, c):
-	return vector3_normalize(vector3_cross(vector3_substract(a, c), vector3_substract(a, b)))
+	return vector3_normalize(vector3_cross(vector3_subtract(a, c), vector3_subtract(a, b)))
 
 def triangle_get_counterclockwise_normal(a, b, c):
-	return vector3_normalize(vector3_cross(vector3_substract(a, b), vector3_substract(a, c)))
+	return vector3_normalize(vector3_cross(vector3_subtract(a, b), vector3_subtract(a, c)))
 
 def triangle_get_valve_uv(a, b, c):
 	normal = triangle_get_clockwise_normal(a, b, c)
@@ -291,7 +291,7 @@ if arguments.info:
 		gbox[0], gbox[1], gbox[2] = tuple(vector3_grid_snap(gbox[0:3], arguments.grid_snap_step))
 		gbox[3], gbox[4], gbox[5] = tuple(vector3_grid_snap(gbox[3:6], arguments.grid_snap_step))
 	print(f"AABB: ({gbox[0]:g} {gbox[1]:g} {gbox[2]:g}, {gbox[3]:g} {gbox[4]:g} {gbox[5]:g})")
-	print(f"Size: ({(gbox[3] - gbox[0]):g}, {(gbox[4] - gbox[1]):g}, {(gbox[5] - gbox[2]):g})")
+	print(f"Size: ({(gbox[3] - gbox[0]):g} {(gbox[4] - gbox[1]):g} {(gbox[5] - gbox[2]):g})")
 	quit()
 
 # creating material lists
@@ -370,7 +370,7 @@ def write_brush(triangle, normal_offset, mode = 0):
 	center = triangle_get_center(a, b, c)
 	normal = triangle_get_counterclockwise_normal(a, b, c)
 	d_direction = vector3_multiply_by_scalar(normal, normal_offset)
-	bv = [a, b, c, vector3_substract(center, d_direction)]
+	bv = [a, b, c, vector3_subtract(center, d_direction)]
 
 	# snapping brush vertices to grid
 	if not arguments.disable_grid_snap:
@@ -470,7 +470,7 @@ def convexify_smooth_groups(smooth_groups):
 		normal = triangle_get_counterclockwise_normal(a, b, c)
 		is_unique_normal = True
 		for object_normal in object_normals:
-			d = vector3_substract(object_normal, normal)
+			d = vector3_subtract(object_normal, normal)
 			if vector3_length_squared(d) < arguments.squared_epsilon:
 				is_unique_normal = False
 				break
